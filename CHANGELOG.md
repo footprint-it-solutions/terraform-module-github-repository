@@ -12,6 +12,10 @@ upcoming releases.
 
 At release time, move the entries from here to a new release section.
 
+### Changed
+
+- Split review requirements into a separate ruleset and exempt repository administrators from those requirements, while retaining the pull request and branch safeguards in the `Main` ruleset.
+
 ## [1.4.2] - 2026-03-10
 
 ### Fixed
