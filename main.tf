@@ -1,3 +1,7 @@
+locals {
+  pages_config = var.pages == null ? {} : var.pages
+}
+
 resource "github_repository" "this" {
   allow_auto_merge            = var.allow_auto_merge
   allow_merge_commit          = var.allow_merge_commit
@@ -26,19 +30,8 @@ resource "github_repository" "this" {
   visibility                  = var.visibility
   web_commit_signoff_required = var.web_commit_signoff_required
 
-  dynamic "pages" {
-    for_each = var.pages == null ? [] : [var.pages]
-    content {
-      build_type = lookup(pages.value, "build_type", null)
-      cname      = lookup(pages.value, "cname", null)
-      dynamic "source" {
-        for_each = lookup(pages.value, "source", null) == null ? [] : [lookup(pages.value, "source", null)]
-        content {
-          branch = source.value.branch
-          path   = lookup(source.value, "path", null)
-        }
-      }
-    }
+  lifecycle {
+    ignore_changes = [pages]
   }
 
   dynamic "security_and_analysis" {
@@ -71,6 +64,22 @@ resource "github_repository" "this" {
       owner                = template.value.owner
       repository           = template.value.repository
       include_all_branches = lookup(template.value, "include_all_branches", false)
+    }
+  }
+}
+
+resource "github_repository_pages" "this" {
+  count      = (var.archived || var.pages == null) ? 0 : 1
+  repository = github_repository.this.name
+
+  build_type = try(tostring(local.pages_config.build_type), "legacy")
+  cname      = try(tostring(local.pages_config.cname), null)
+
+  dynamic "source" {
+    for_each = try(local.pages_config.source, null) == null ? [] : [local.pages_config.source]
+    content {
+      branch = source.value.branch
+      path   = try(tostring(source.value.path), "/")
     }
   }
 }

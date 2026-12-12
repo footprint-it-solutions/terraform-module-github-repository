@@ -15,7 +15,7 @@ At release time, move the entries from here to a new release section.
 ### Changed
 
 - Split review requirements into a separate ruleset and exempt repository administrators from those requirements, while retaining the pull request and branch safeguards in the `Main` ruleset.
-- Manage vulnerability alerts with `github_repository_vulnerability_alerts` instead of the deprecated `github_repository.vulnerability_alerts` argument; keep the existing module input and omit the resource for archived repositories.
+- Manage Pages and vulnerability alerts with their dedicated resources instead of deprecated `github_repository` arguments; keep the existing module inputs and omit the resources for archived repositories.
 
 ## [1.4.2] - 2026-03-10
 
